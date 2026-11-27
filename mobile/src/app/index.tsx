@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { api } from '@/api/client';
 import { ExperienceCard } from '@/components/experience-card';
 import { PlacePhoto } from '@/components/place-photo';
@@ -63,24 +63,24 @@ export default function Home() {
 
       {/* Сервисы */}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Tile big title="Ужины у семей" sub="Бешбармак дома у казахов" emoji="🍲" color={TILE.dinner} onPress={() => go('/experiences?type=HOME_DINNER')} />
+        <Tile big title="Ужины у семей" sub="Бешбармак дома у казахов" emoji="🍲" img={IMG.dinner} color={TILE.dinner} onPress={() => go('/experiences?type=HOME_DINNER')} />
         <View style={{ flex: 1, gap: 10 }}>
-          <Tile title="Туры" sub="с местным гидом" emoji="🏔️" color={TILE.tour} onPress={() => go('/experiences?type=TOUR')} />
-          <Tile title="Мастер-классы" emoji="🫓" color={TILE.master} onPress={() => go('/experiences?type=MASTERCLASS')} />
+          <Tile title="Туры" sub="с местным гидом" emoji="🏔️" img={IMG.tour} color={TILE.tour} onPress={() => go('/experiences?type=TOUR')} />
+          <Tile title="Мастер-классы" emoji="🫓" img={IMG.master} color={TILE.master} onPress={() => go('/experiences?type=MASTERCLASS')} />
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Tile title="Карта" sub="природа и памятники" emoji="🗺️" color={TILE.map} onPress={() => go('/map')} />
-        <Tile title="Нацпарки" sub={kolsai ? `Кольсай ${kolsai.loadIndex}/100` : 'загруженность'} emoji="🌲" color={TILE.parks} onPress={() => go('/parks')} />
-        <Tile title="Правила" sub="штрафы и обычаи" emoji="📖" color={TILE.rules} onPress={() => go('/rules')} />
+        <Tile title="Карта" sub="природа и памятники" emoji="🗺️" img={IMG.map} color={TILE.map} onPress={() => go('/map')} />
+        <Tile title="Нацпарки" sub={kolsai ? `Кольсай ${kolsai.loadIndex}/100` : 'загруженность'} emoji="🌲" img={IMG.parks} color={TILE.parks} onPress={() => go('/parks')} />
+        <Tile title="Правила" sub="штрафы и обычаи" emoji="📖" img={IMG.rules} color={TILE.rules} onPress={() => go('/rules')} />
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Tile title="Переводчик" sub="中文 · EN · RU · KZ" emoji="💬" color={TILE.phrases} onPress={() => go('/translate')} />
-        <Tile title="Мои брони" sub="работают без сети" emoji="🎫" color={TILE.bookings} onPress={() => go('/bookings')} />
+        <Tile title="Переводчик" sub="中文 · EN · RU · KZ" emoji="💬" img={IMG.translate} color={TILE.phrases} onPress={() => go('/translate')} />
+        <Tile title="Мои брони" sub="работают без сети" emoji="🎫" img={IMG.bookings} color={TILE.bookings} onPress={() => go('/bookings')} />
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Tile title="Проезд" sub="Onay и Avtobys" emoji="🚌" color={TILE.map} onPress={() => go('/transport')} />
-        <Tile title="Интернет" sub="eSIM и SIM-карты" emoji="📶" color={TILE.master} onPress={() => go('/connect')} />
+        <Tile title="Проезд" sub="Onay и Avtobys" emoji="🚌" img={IMG.transport} color={TILE.map} onPress={() => go('/transport')} />
+        <Tile title="Интернет" sub="eSIM и SIM-карты" emoji="📶" img={IMG.internet} color={TILE.master} onPress={() => go('/connect')} />
       </View>
 
       {/* Загруженность парков */}
@@ -115,15 +115,30 @@ export default function Home() {
   );
 }
 
-function Tile({ title, sub, emoji, color, onPress, big }: { title: string; sub?: string; emoji: string; color: string; onPress: () => void; big?: boolean }) {
+function Tile({ title, sub, emoji, color, onPress, big, img }: { title: string; sub?: string; emoji: string; color: string; onPress: () => void; big?: boolean; img?: number }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.tile, { backgroundColor: color, flex: big ? 1.15 : 1, minHeight: big ? 190 : 90, opacity: pressed ? 0.85 : 1 }]}>
       <Text style={[s.tileTitle, big && { fontSize: 19 }]}>{title}</Text>
       {sub ? <Text style={s.tileSub} numberOfLines={2}>{sub}</Text> : null}
-      <Text style={[s.tileEmoji, big && { fontSize: 72, right: 10, bottom: 6 }]}>{emoji}</Text>
+      {img ? <Image source={img} style={big ? s.tileImgBig : s.tileImg} resizeMode="contain" />
+        : <Text style={[s.tileEmoji, big && { fontSize: 72, right: 10, bottom: 6 }]}>{emoji}</Text>}
     </Pressable>
   );
 }
+
+// Иллюстрации категорий (3D, ~20 КБ каждая)
+const IMG = {
+  dinner: require('../../assets/images/tiles/dinner.png'),
+  tour: require('../../assets/images/tiles/tour.png'),
+  master: require('../../assets/images/tiles/master.png'),
+  map: require('../../assets/images/tiles/map.png'),
+  parks: require('../../assets/images/tiles/parks.png'),
+  rules: require('../../assets/images/tiles/rules.png'),
+  translate: require('../../assets/images/tiles/translate.png'),
+  bookings: require('../../assets/images/tiles/bookings.png'),
+  transport: require('../../assets/images/tiles/transport.png'),
+  internet: require('../../assets/images/tiles/internet.png'),
+};
 
 const s = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.surface, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, ...shadow },
@@ -134,6 +149,8 @@ const s = StyleSheet.create({
   tileTitle: { fontSize: 15, fontWeight: '800', color: C.ink },
   tileSub: { fontSize: 12, color: C.ink2, marginTop: 2, maxWidth: '75%' },
   tileEmoji: { position: 'absolute', right: 8, bottom: 4, fontSize: 38 },
+  tileImg: { position: 'absolute', right: 0, bottom: -2, width: 54, height: 54 },
+  tileImgBig: { position: 'absolute', right: 0, bottom: 0, width: 150, height: 150 },
 });
 
 function PlaceRail({ title, type, items }: { title: string; type: string; items?: Place[] }) {
