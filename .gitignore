@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+.env
+backend/target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+e2e-report.md
+
+uploads/
+backend/uploads/
+.claude/

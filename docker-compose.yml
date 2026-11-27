@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: qonaq
+      POSTGRES_USER: qonaq
+      POSTGRES_PASSWORD: qonaq
+    ports:
+      - "5432:5432"
+    volumes:
+      - qonaq-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qonaq"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/qonaq
+      DB_USER: qonaq
+      DB_PASSWORD: qonaq
+      JWT_SECRET: change-this-secret-for-the-demo-32chars
+      TWOGIS_KEY: ${TWOGIS_KEY:-}
+    ports:
+      - "8080:8080"
+
+volumes:
+  qonaq-db:

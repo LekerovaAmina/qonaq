@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: qonaq-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/qonaq}
+    username: ${DB_USER:postgres}
+    # Пароль пользователя postgres — замените на свой или задайте DB_PASSWORD
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+qonaq:
+  jwt:
+    # В продакшене обязательно заменить через переменную окружения (минимум 32 символа)
+    secret: ${JWT_SECRET:qonaq-dev-secret-change-me-please-32chars-min}
+    ttl-hours: 72
+  # Месячный расчётный показатель РК на 2026 год, тенге — для пересчёта штрафов
+  mrp: 4325
+  # Комиссия платформы, проценты
+  commission-percent: 12
+  # Сколько минут держим места до оплаты
+  booking-hold-minutes: 15
+  payment:
+    # Секрет для webhook от платёжного провайдера
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:dev-webhook-secret}
+    # Через сколько миллисекунд мок-провайдер "подтверждает" оплату
+    mock-confirm-delay-ms: 2000
+  park:
+    # Во сколько раз умножаем чек-ины: не у всех туристов есть наше приложение
+    checkin-coverage-factor: 5
+    refresh-ms: 900000
+  mail:
+    # Откуда отправляем письма. Если SMTP не настроен (MAIL_HOST пусто) — код пишется в лог
+    # и возвращается в ответе API (dev-режим для демо). В продакшене dev-return-code: false
+    from: ${MAIL_FROM:Qonaq <no-reply@qonaq.kz>}
+    dev-return-code: ${MAIL_DEV_RETURN_CODE:true}
+  upload-dir: ${UPLOAD_DIR:uploads}
+  ai:
+    # Ключ Anthropic (console.anthropic.com). Пусто = план пишется шаблоном без LLM.
+    anthropic-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
+  twogis:
+    # Ключ 2ГИС (демо-ключ бесплатный на dev.2gis.com). Пусто = пробки не учитываем.
+    key: ${TWOGIS_KEY:}
+    routing-url: https://routing.api.2gis.com/routing/7.0.0/global
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
